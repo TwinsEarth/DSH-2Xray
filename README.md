@@ -51,7 +51,13 @@ apply(ctx, config)
 
 插件是一个 **Host-only bundle**，无需构建；除控制面外无运行时依赖。
 
-1. 安装：`npm i @twinsearth/dsh-2xray` 后由插件管理器启用；或在 DSH 插件页选择「从目录安装」，指向 `E:\GPT\dsh-2xray`。
+```bash
+dsh plugin --profile web add @twinsearth/dsh-2xray
+```
+
+把 `web` 换成目标 profile 名（例如 `desktop`）；这条命令等价于在插件页添加 npm 包 `@twinsearth/dsh-2xray`。
+
+1. 也可 `npm i @twinsearth/dsh-2xray` 后由插件管理器启用；或在 DSH 插件页选择「从目录安装」，指向 `E:\GPT\dsh-2xray`。
 2. 把 xray 可执行文件放到下面任一位置（按解析优先级）：
    - 插件自己的 `bin/xray(.exe)`（随 bundle 分发时用；见 [bin/README.md](bin/README.md) 的 MPL-2.0 说明）
    - 配置 `binary.path`
