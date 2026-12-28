@@ -64,8 +64,8 @@ check(
   `${marketLatest?.version ?? '(missing)'} vs ${pkg.version}`,
 )
 check(
-  'market engines.dsh matches the DSH 0.2.2-rc.2 target',
-  marketLatest?.engines?.dsh === '>=0.2.2-rc.2',
+  'market engines.dsh matches the DSH 0.4.0-rc.1 target',
+  marketLatest?.engines?.dsh === '>=0.4.0-rc.1',
   String(marketLatest?.engines?.dsh),
 )
 check(
@@ -74,8 +74,12 @@ check(
   `${String(pkg.engines?.dsh)} vs ${String(marketLatest?.engines?.dsh)}`,
 )
 
-// ---- DSH 0.2.2-rc.2 compatibility gates ---------------------------------
-check('engines.node requires the 0.2.2-rc.2 runtime', pkg.engines?.node === '>=24.9.0', String(pkg.engines?.node))
+// ---- DSH 0.4.0-rc.1 compatibility gates --------------------------------
+check(
+  'engines.node requires the DSH 0.4.0-rc.1 runtime',
+  pkg.engines?.node === '^24.22.3 || >=26.13.1',
+  String(pkg.engines?.node),
+)
 check(
   'schemastery is an optional peer dependency',
   pkg.peerDependencies?.['@deepseek-ai/schemastery'] === '>=3.18.0 <4' &&
@@ -131,7 +135,7 @@ function globToRegExp(glob) {
 const allowPatterns = allow.map(globToRegExp)
 const isAllowed = (rel) => allowPatterns.some((pattern) => pattern.test(rel))
 
-const IGNORED = [/^node_modules\//, /^\.git\//, /^\.tmp\//, /^dist\//, /^release\//, /^\.github\//, /^\.gitignore$/]
+const IGNORED = [/^node_modules\//, /^\.git$/, /^\.git\//, /^\.tmp\//, /^dist\//, /^release\//, /^\.github\//, /^\.gitignore$/]
 
 function walk(dir, out = []) {
   for (const entry of readdirSync(dir, { withFileTypes: true })) {
@@ -185,3 +189,4 @@ check(
 const failures = checks.filter((entry) => !entry.ok)
 console.log(JSON.stringify({ ok: failures.length === 0, package: `${pkg.name}@${pkg.version}`, files: files.length, checks }, null, 2))
 if (failures.length > 0) process.exitCode = 1
+

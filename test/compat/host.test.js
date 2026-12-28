@@ -3,7 +3,7 @@
  * the harness modules of the *installed* DSH build, not against a fake ctx.
  *
  * Every fake-ctx unit test in `test/` proves what the plugin expects. These
- * probes prove what 0.2.2-rc.2 actually does — plugin lifecycle, the settings
+ * probes prove what 0.4.0-rc.1 actually does — plugin lifecycle, the settings
  * schema, the profile patch format, the declared DSH version gate, tool
  * registration, the process-global proxy policy, and the subprocess launch spec.
  *
@@ -40,9 +40,9 @@ async function waitFor(predicate, { timeoutMs = 15_000, stepMs = 25 } = {}) {
   }
 }
 
-test('the harness under test is the 0.2 line this probe targets', { skip }, (t) => {
+test('the harness under test is the 0.4 line this probe targets', { skip }, (t) => {
   t.diagnostic(`harness @deepseek-ai/dsh ${app.version} at ${app.root}`)
-  assert.match(app.version, /^0\.2\./, `compat probes are written for DSH 0.2.x, found ${app.version}`)
+  assert.match(app.version, /^0\.4\./, `compat probes are written for DSH 0.4.x, found ${app.version}`)
 })
 
 test('the plugin engine range still admits every runtime the harness starts on', { skip }, async (t) => {
@@ -54,15 +54,15 @@ test('the plugin engine range still admits every runtime the harness starts on',
   assert.ok(pluginRange, 'the plugin declares no engines.node')
   const harnessFloor = semver.minVersion(harnessRange)
   const pluginFloor = semver.minVersion(pluginRange)
-  // A plugin may be stricter than the harness, never looser: a looser range
-  // advertises runtimes the harness itself refuses to start on.
+  // The plugin must keep admitting every runtime the harness itself starts on,
+  // so its floor cannot be newer than the harness floor.
   assert.ok(
     semver.lte(pluginFloor, harnessFloor),
     `plugin claims node ${pluginRange} but DSH ${app.version} requires ${harnessRange}`,
   )
 })
 
-test('the declared DSH requirement admits the running 0.2.2-rc.2 runtime', { skip }, async (t) => {
+test('the declared DSH requirement admits the running 0.4.0-rc.1 runtime', { skip }, async (t) => {
   const semver = await importPackage(app, 'semver')
   const range = pluginPkg.engines?.dsh
   t.diagnostic(`plugin engines.dsh ${range ?? '(none)'}; running ${app.version}`)
@@ -79,11 +79,14 @@ test('the declared DSH requirement admits the running 0.2.2-rc.2 runtime', { ski
   assert.equal(latest?.engines?.dsh, range, 'market engines.dsh must match package engines.dsh')
 })
 
-test('the shipped cordis.patch.yml is a format 0.2.2-rc.2 still applies', { skip }, async (t) => {
+test('the shipped cordis.patch.yml is a format 0.4.0-rc.1 still applies', { skip }, async (t) => {
   const include = await importPackage(app, '@deepseek-ai/cordis-plugin-include')
   const yaml = await importPackage(app, 'yaml')
   const patches = yaml.parse(fs.readFileSync(new URL('cordis.patch.yml', repoRoot), 'utf8'))
-  const entries = include.applyEntryPatches([], patches)
+  // include 1.2.0+ (DSH 0.2.2-rc.3 and later) returns { data, index }.
+  const applied = include.applyEntryPatches([], patches)
+  const entries = Array.isArray(applied) ? applied : applied?.data
+  assert.ok(Array.isArray(entries), 'applyEntryPatches returned neither entries nor { data }')
   assert.equal(entries.length, 1, 'the insert row must produce exactly one entry')
   const [entry] = entries
   assert.equal(entry.id, 'xray-proxy')
@@ -117,7 +120,7 @@ test('the settings schema builds on the harness copy of Schemastery', { skip }, 
     }
 
     const { Config } = await import(pathToFileURL(path.join(pluginDir, 'lib', 'schema.js')).href)
-    assert.ok(Config, 'lib/schema.js exported no Config against 0.2.2-rc.2 Schemastery')
+    assert.ok(Config, 'lib/schema.js exported no Config against 0.4.0-rc.1 Schemastery')
 
     // Collect the volatile paths the settings page is allowed to write.
     const volatile = []
@@ -139,7 +142,7 @@ test('the settings schema builds on the harness copy of Schemastery', { skip }, 
   }
 })
 
-test('the plugin activates on a real cordis 4.1 fiber and tears down cleanly', { skip }, async (t) => {
+test('the plugin activates on a real cordis 4.3 fiber and tears down cleanly', { skip }, async (t) => {
   const { Context } = await importPackage(app, '@deepseek-ai/cordis')
   const host = await import(new URL('index.js', repoRoot))
 
@@ -195,7 +198,7 @@ test('the plugin activates on a real cordis 4.1 fiber and tears down cleanly', {
       assert.ok(Array.isArray(route.methods) && route.methods.length > 0, `${route.path} declares no methods`)
       assert.equal(new Set(route.methods).size, route.methods.length, `${route.path} repeats a method`)
       assert.equal(typeof route.fetch, 'function')
-      // 0.2.2-rc.1 defaults an omitted requestBody to 'buffered', so both are
+      // 0.4.0-rc.1 defaults an omitted requestBody to 'buffered', so both are
       // legal; the diagnostic records which routes rely on that default.
       assert.ok(
         route.requestBody === undefined || route.requestBody === 'buffered',
@@ -217,7 +220,7 @@ test('the plugin activates on a real cordis 4.1 fiber and tears down cleanly', {
         'xray_validate_config',
       ],
     )
-    // `defineTool` from 0.2.2-rc.2 compiles the parameter spec; a tool that
+    // `defineTool` from 0.4.0-rc.1 compiles the parameter spec; a tool that
     // reached `register` carries the compiled JSON Schema, not the raw spec.
     for (const tool of tools) {
       assert.equal(tool.parameters?.type, 'object', `${tool.name} parameters were not compiled`)
@@ -282,7 +285,7 @@ test('the tool parameter dialect still compiles and validates', { skip }, async 
   assert.deepEqual(tools.validateArgs({}, {}), [])
 })
 
-test('the subprocess launch spec passes 0.2.2-rc.2 validation', { skip }, async (t) => {
+test('the subprocess launch spec passes 0.4.0-rc.1 validation', { skip }, async (t) => {
   const libDir = path.join(app.modules, '@deepseek-ai', 'dsh-subprocess-local', 'lib')
   const runnerFile = fs.readdirSync(libDir).find((name) => /^runner-launch-.*\.js$/.test(name))
   assert.ok(runnerFile, 'dsh-subprocess-local no longer ships a runner-launch chunk')

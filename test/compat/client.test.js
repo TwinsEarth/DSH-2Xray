@@ -1,6 +1,6 @@
 /**
  * Client-half compatibility probes: the package's `dsh.client` declaration and
- * the browser bundle, checked against the 0.2.2-rc.2 client-module protocol and
+ * the browser bundle, checked against the 0.4.0-rc.1 client-module protocol and
  * against a real cordis Context instead of a hand-rolled fake.
  *
  * Run: node --test test/compat/client.test.js
@@ -66,7 +66,7 @@ function loadBundle() {
   return cachedRegistration
 }
 
-test('the package declares the client protocol 0.2.2-rc.2 reads', { skip }, async (t) => {
+test('the package declares the client protocol 0.4.0-rc.1 reads', { skip }, async (t) => {
   const declaration = pkg.dsh?.client
   t.diagnostic(`dsh.client: ${JSON.stringify(declaration)}`)
   assert.ok(declaration, 'package.json carries no dsh.client declaration')
@@ -94,6 +94,21 @@ test('the package declares the client protocol 0.2.2-rc.2 reads', { skip }, asyn
     )
     t.diagnostic(`${name}@${injected.version} platform=${injected.dsh.client.platform}`)
   }
+})
+
+test('the bundle stays inside the React 19 client runtime surface', { skip }, async (t) => {
+  const source = fs.readFileSync(new URL('lib/client.js', repoRoot), 'utf8')
+  // DSH 0.4 runs client plugins on React 19; these APIs were removed in 19.
+  for (const token of ['ReactDOM', 'findDOMNode', 'unmountComponentAtNode', 'defaultProps', 'propTypes', 'react-dom', 'componentWill']) {
+    assert.equal(source.includes(token), false, `lib/client.js still uses a React 19-removed API: ${token}`)
+  }
+  const requested = [
+    ...new Set(
+      [...source.matchAll(/(?<![A-Za-z0-9_$])require\(['"]([^'"]+)['"]\)/g)].map((match) => match[1]),
+    ),
+  ]
+  t.diagnostic(`module table requests: ${requested.join(', ') || '(none)'}`)
+  assert.deepEqual(requested, ['react'], 'the bundle must only request the shared React module')
 })
 
 test('the bundle registers under the resolved package name', { skip }, async (t) => {

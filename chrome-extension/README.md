@@ -1,6 +1,6 @@
 # 2Xray for Chrome
 
-自 **0.7.0** 起与 [DSH-2Xray](https://github.com/TwinsEarth/DSH-2Xray) 同版本发布（双版本）；**1.0.0** 起与 DSH **0.2.2-rc.2** 对齐。它是 DSH-2Xray 的浏览器伴侣扩展（Manifest V3），把 **Chrome 的流量**接到本地 Xray 的 HTTP/SOCKS 入站，并提供与 DSH 插件一致的三卡片视图、路由分流、VLESS 链接/二维码导入和 Xray 配置生成。
+自 **0.7.0** 起与 [DSH-2Xray](https://github.com/TwinsEarth/DSH-2Xray) 同版本发布（双版本）；**1.1.1** 起与 DSH **0.4.0-rc.1** 对齐（1.0.0 为 0.2.2-rc.2）。它是 DSH-2Xray 的浏览器伴侣扩展（Manifest V3），把 **Chrome 的流量**接到本地 Xray 的 HTTP/SOCKS 入站，并提供与 DSH 插件一致的三卡片视图、路由分流、VLESS 链接/二维码导入和 Xray 配置生成。
 
 > 扩展只接管 **Chrome 浏览器**的流量。Xray 进程本身仍由 [DSH-2Xray](https://github.com/TwinsEarth/DSH-2Xray) 插件、v2rayN 或其他客户端提供——浏览器扩展没有启动/停止本机进程的权限。
 

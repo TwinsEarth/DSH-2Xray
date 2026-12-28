@@ -1,5 +1,27 @@
 # Changelog
 
+## 1.1.1 — 2026-12-28
+
+### 全面适配 DSH 0.4.0-rc.1
+
+- **声明式版本门推进**：`engines.dsh` 提升到 `>=0.4.0-rc.1`；`engines.node` 对齐 DSH 0.4.0 的
+  `^24.22.3 || >=26.13.1`；市场索引同步声明同一范围。
+- **对 0.4.0-rc.1 发布树逐项复验**（`@deepseek-ai/dsh@0.4.0-rc.1` + 全量依赖，非 fake ctx）：
+  cordis 4.3.x fiber 挂载/卸载、schemastery 3.21.0 settings schema、`cordis-plugin-include` 1.3.0 的
+  `applyEntryPatches`（返回 `{ data, index }`）、`connection.fetch` 4 条路由注册/释放、`defineTool` 编译 7 个工具、
+  `dsh-http-proxy` 的 `installProxyFromEnvironment`/`proxyRouteFor`、`dsh-subprocess-local` 启动规格、
+  client bundle 的 `dsh.client` 声明 / 4 个 slot / React 19 运行时。**14/14 compat 探针通过**（新增 React 19 运行时一项）。
+- **逐条复核 0.2.2-rc.2 → 0.4.0-rc.1 升级指南**：cordis 4.3 `ctx.on` 选项、关联服务键 `.` → `:`
+  （本插件没有关联子服务键）、`timer` → `std:timer`（本插件不注入 timer）、工具执行器改为根注册表
+  （本插件只调用 `ctx.tools.register(defineTool(...))`，不引用 `dsh-agent-tool-presentation`，不读 `ctx.tools.get()`）、
+  React 19 客户端运行时（bundle 只请求 `react`，不使用已移除 API）、`settings.section`/`plugins.item` slot 存续，
+  `applyEntryPatches` 新返回形状（探针已改读 `.data`）。插件源码无需改动。
+- **真实 DSH 0.4.0-rc.1 CLI 验收**：在独立 `DSH_HOME` 的隔离 `web` profile 中
+  `dsh plugin --profile web add <tgz>` 安装成功，`dsh --profile web --dump-config` 输出 `xray-proxy` 行
+  （`name: '@twinsearth/dsh-2xray'`，默认 `enabled: false`）。
+- 兼容性：DSH >= 0.4.0-rc.1；Node ^24.22.3 || >=26.13.1；Chrome >= 116。配置与 1.0.0 完全一致，升级无需改 profile。
+- 单测 **208/208**；兼容探针 **14/14**；发布自检全绿。
+
 ## 1.0.0 — 2026-11-12
 
 ### 首个稳定版：全面适配 DSH 0.2.2-rc.2
