@@ -2,6 +2,8 @@
 
 > 目的：把「已验证」与「未验证」分开。下面每条都可用给定命令复跑；无法复跑的结论不写。
 >
+> **1.2.3 更新（2026-12-28）**：npm 发布流程切换为 **Trusted Publishing（GitHub Actions OIDC）**：`release.yml` 保留 `id-token: write`、移除长期 token 依赖、去掉 setup-node `registry-url` 占位符并在发布前升级 npm 至 `^11.5.1`；`scripts/release-check.mjs` 新增可信发布门禁；版本元数据与资产名统一到 `1.2.3`，功能与兼容性同 1.1.1。
+>
 > **1.1.1 更新（2026-12-28）**：全面适配 DSH **0.4.0-rc.1**；`engines.dsh: ">=0.4.0-rc.1"`、`engines.node: "^24.22.3 || >=26.13.1"`；发布树 compat 探针 **14/14**（新增 React 19 运行时一项），单测 **208/208**；cordis 4.3 / 关联服务键 / 工具注册表 / React 19 等升级指南逐条复核；真实 0.4.0-rc.1 CLI 在隔离 profile 中安装通过。
 >
 > **1.0.0 更新（2026-11-12）**：全面适配 DSH **0.2.2-rc.2**；新增 `engines.dsh: ">=0.2.2-rc.2"` 版本门；真机（`app.asar` 解包树）compat 探针 **13/13**（新增 engines.dsh 门一项），单测 **208/208**；rc.1→rc.2 升级指南逐条复核，无迁移项。

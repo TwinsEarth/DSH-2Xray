@@ -12,7 +12,7 @@
 2. 在 xray 本地入站**通过真实探测之后**，把 DSH 进程的全局 HTTP(S) 出口接到该入站；
 3. 可选：通过零依赖 gRPC 控制面做多节点运行时切换与流量统计。
 
-> **1.1.1** 全面适配 DSH **0.4.0-rc.1**（Node `^24.22.3 || >=26.13.1`）：声明 `engines.dsh: ">=0.4.0-rc.1"`，DSH 在安装/升级/启动前即拒绝不兼容运行时；
+> **1.2.3**：npm 发布切换为 Trusted Publishing（GitHub Actions OIDC，无长期 token），并完成首次 OIDC 发布验证；功能与兼容性同 1.1.1 —— 全面适配 DSH **0.4.0-rc.1**（Node `^24.22.3 || >=26.13.1`）：声明 `engines.dsh: ">=0.4.0-rc.1"`，DSH 在安装/升级/启动前即拒绝不兼容运行时；
 > 对 0.4.0-rc.1 发布树逐项复验 **14/14**（fiber、settings schema、patch include 的 `{ data, index }`、4 条路由、7 个工具、代理策略、subprocess、client bundle、4 个 slot 与 React 19 运行时）。
 > 配置与 1.0.0 完全一致，升级无需改 profile；DSH 0.2.x–0.3.x 请使用 1.0.0，0.2.1 及以前请使用 0.7.0。
 
@@ -374,8 +374,8 @@ v0.2.0 提供两个入口，互不替代：
 
 ## 健康检查
 
-- 进程内（需 DSH 会话鉴权）：`GET /api/xray/healthz` → `{ "ok": true, "version": "v1.1.1", ... }`
-- 发布物（公开、静态）：Release 资产 `healthz.json`，三字段 `{ ok, service, version }`，`version` 与 tag 一致（1.1.1 → `v1.1.1`）。
+- 进程内（需 DSH 会话鉴权）：`GET /api/xray/healthz` → `{ "ok": true, "version": "v1.2.3", ... }`
+- 发布物（公开、静态）：Release 资产 `healthz.json`，三字段 `{ ok, service, version }`，`version` 与 tag 一致（1.2.3 → `v1.2.3`）。
 
 ## DSH 插件市场
 
@@ -463,7 +463,7 @@ node tools/install-xray-core.mjs 26.9.30
 - `vless://` 链接导入、图片/摄像头扫码、生成独立 `config.json`（VLESS + 本地 inbound + 路由）；
 - 黑名单永远直连，默认带 `deepseek.com` 系列与 `registry.npmjs.org`。
 
-安装：`chrome://extensions` → 开发者模式 → 加载已解压的扩展程序 → 选择 `chrome-extension/`（或解压 Release 中的 `2xray-chrome-v1.1.1.zip`）。
+安装：`chrome://extensions` → 开发者模式 → 加载已解压的扩展程序 → 选择 `chrome-extension/`（或解压 Release 中的 `2xray-chrome-v1.2.3.zip`）。
 固定扩展 ID：`jcalgojagadmmjeolgahhmhnmhdkecna`。
 
 > 扩展不能启动/停止 `xray` 进程，也不能接管系统全局流量；内核由本插件、v2rayN 等提供，系统级代理请用 TUN 模式。详见 [chrome-extension/README.md](chrome-extension/README.md)。
@@ -472,14 +472,14 @@ node tools/install-xray-core.mjs 26.9.30
 
 ```powershell
 node --test --test-isolation=none test/extension-*.test.js
-node scripts/build-extension.mjs   # dist/2xray-chrome-v1.1.1.zip
+node scripts/build-extension.mjs   # dist/2xray-chrome-v1.2.3.zip
 ```
 
 ## 独立版（无需 DSH，Windows）
 
 如果用户没有安装 DSH，可以直接使用 **2Xray 独立版**：一个压缩包内含 Xray 内核、配置生成脚本、登录启动项和 Chrome 扩展，安装后浏览器即可走本地 Xray。
 
-- 发布资产：`2xray-standalone-win64-v1.1.1.zip`
+- 发布资产：`2xray-standalone-win64-v1.2.3.zip`
 - 安装：解压 → 双击 `install.cmd` → 粘贴 `vless://` 链接 → 按提示在 `chrome://extensions` 加载安装目录里的 `extension/`
 - 默认：`127.0.0.1:20808`、`cn-direct` 分流、仅监听回环、不改系统代理；可关闭登录启动
 - 管理：安装目录里的 `start.cmd` / `stop.cmd` / `uninstall.cmd`
@@ -489,7 +489,7 @@ node scripts/build-extension.mjs   # dist/2xray-chrome-v1.1.1.zip
 
 ```powershell
 node scripts/build-standalone.mjs --core "$env:USERPROFILE\.dsh\xray-proxy\bin"
-# dist/2xray-standalone-win64-v1.1.1.zip
+# dist/2xray-standalone-win64-v1.2.3.zip
 ```
 
 > macOS/Linux 用户可直接使用同一 Chrome 扩展 + 任意本地 Xray（监听 `127.0.0.1:20808`）；独立的 Unix 安装器尚未打包。

@@ -1,5 +1,21 @@
 # Changelog
 
+## 1.2.3 — 2026-12-28
+
+### npm Trusted Publishing（GitHub Actions OIDC）验证版
+
+- **发布认证切换为 npm Trusted Publishing**：`.github/workflows/release.yml` 移除长期 token 依赖，
+  由 GitHub Actions OIDC（`permissions.id-token: write`）向 npm 交换短生命周期发布令牌；
+  发布前显式升级 npm CLI 到 `^11.5.1`（最低要求 11.5.1）。
+- **避免 `.npmrc` 占位符阻断 OIDC**：`actions/setup-node` 不再设置 `registry-url`，防止生成
+  `_authToken=${NODE_AUTH_TOKEN}` 占位符被 npm 当成已配置认证而跳过 OIDC；发布仍走默认
+  `https://registry.npmjs.org`，并自动生成 provenance（无需 `--provenance`）。
+- **版本元数据同步**：`package.json`、`chrome-extension/manifest.json`、`market/index.json`、
+  README 资产名与 healthz 示例统一为 `1.2.3`；功能与兼容性同 1.1.1
+  （DSH `>=0.4.0-rc.1`；Node `^24.22.3 || >=26.13.1`）。
+- **发布自检新增可信发布门禁**：`scripts/release-check.mjs` 校验 `id-token: write`、npm 升级步骤、
+  `npm publish` 且工作流不含长期 token 或 `registry-url` 占位符。
+
 ## 1.1.1 — 2026-12-28
 
 ### 全面适配 DSH 0.4.0-rc.1

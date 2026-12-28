@@ -74,6 +74,34 @@ check(
   `${String(pkg.engines?.dsh)} vs ${String(marketLatest?.engines?.dsh)}`,
 )
 
+// ---- npm Trusted Publishing (GitHub Actions OIDC) gates -----------------
+const releaseWorkflow = readFileSync(join(ROOT, '.github', 'workflows', 'release.yml'), 'utf8')
+check(
+  'release workflow grants id-token: write for OIDC',
+  /^\s*id-token:\s*write\s*$/m.test(releaseWorkflow),
+  '.github/workflows/release.yml',
+)
+check(
+  'release workflow installs npm >=11.5.1 for Trusted Publishing',
+  /npm install -g npm@\^11\.5\.1/.test(releaseWorkflow),
+  'npm CLI >=11.5.1 required for OIDC token exchange',
+)
+check(
+  'release workflow uses Trusted Publishing without long-lived token env',
+  !/NODE_AUTH_TOKEN|NPM_TOKEN/.test(releaseWorkflow),
+  'no NODE_AUTH_TOKEN / NPM_TOKEN in release.yml',
+)
+check(
+  'release workflow avoids setup-node registry-url auth placeholder',
+  !/^\s*registry-url:/m.test(releaseWorkflow),
+  'registry-url would inject _authToken=${NODE_AUTH_TOKEN} and block OIDC',
+)
+check(
+  'release workflow publishes with npm publish',
+  /npm publish "\$TGZ" --access public/.test(releaseWorkflow),
+  'npm publish "$TGZ" --access public',
+)
+
 // ---- DSH 0.4.0-rc.1 compatibility gates --------------------------------
 check(
   'engines.node requires the DSH 0.4.0-rc.1 runtime',

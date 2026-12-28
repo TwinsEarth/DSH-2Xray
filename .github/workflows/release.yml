@@ -25,7 +25,14 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 24
-          registry-url: 'https://registry.npmjs.org'
+      - name: upgrade npm for Trusted Publishing (OIDC)
+        run: |
+          set -euo pipefail
+          npm --version
+          if ! node -e "const v=process.argv[1].split('.').map(Number); process.exit(v[0]>11 || (v[0]===11 && (v[1]>5 || (v[1]===5 && v[2]>=1))) ? 0 : 1)" "$(npm --version)"; then
+            npm install -g npm@^11.5.1
+            npm --version
+          fi
       - name: assert tag matches package version
         run: |
           set -euo pipefail
@@ -74,9 +81,7 @@ jobs:
           npm pack --pack-destination dist
           node -e "const fs=require('fs');const p=require('./package.json');fs.writeFileSync('dist/healthz.json', JSON.stringify({ok:true,service:p.name,version:'v'+p.version},null,2)+'\n')"
           ls -l dist
-      - name: publish npm (fail-closed) and verify registry latest
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+      - name: publish npm via Trusted Publishing (OIDC) and verify registry latest
         run: |
           set -euo pipefail
           TGZ=$(realpath "$(ls dist/twinsearth-dsh-2xray-*.tgz | head -1)")
@@ -84,18 +89,17 @@ jobs:
           if curl -fsS "https://registry.npmjs.org/@twinsearth%2Fdsh-2xray/${VERSION}" >/dev/null 2>&1; then
             echo "npm @twinsearth/dsh-2xray@${VERSION} is already published; verifying only"
           else
-            if [ -z "${NODE_AUTH_TOKEN:-}" ]; then
-              echo "::error::NPM_TOKEN is missing and @twinsearth/dsh-2xray@${VERSION} is not published"
-              exit 1
-            fi
-            # Auto-staged publishing (npm's 2FA policy) accepts the PUT but keeps
-            # the version invisible until a human approves it, so a plain retry
-            # reports "Cannot publish over previously staged version".
+            # Trusted Publishing: npm >=11.5.1 automatically exchanges the
+            # GitHub Actions OIDC token (permissions.id-token: write) for a
+            # short-lived publish token. No long-lived token and no
+            # setup-node registry-url are configured for this publish.
+            # Public repo + public package => provenance is generated automatically.
             if ! npm publish "$TGZ" --access public 2> publish.err; then
+              cat publish.err
               if grep -qi 'staged' publish.err; then
-                echo "::error::npm auto-staged @twinsearth/dsh-2xray@${VERSION} and is waiting for 2FA approval; approve it in the npm account, then re-run this workflow (the tarball is rebuilt identically from the tag)"
-              else
-                cat publish.err
+                echo "::error::npm auto-staged @twinsearth/dsh-2xray@${VERSION} and is waiting for approval; approve it in the npm account, then re-run this workflow (the tarball is rebuilt identically from the tag)"
+              elif grep -qiE 'ENEEDAUTH|OIDC|trusted|Unauthorized|authentication' publish.err; then
+                echo "::error::npm Trusted Publishing via GitHub Actions OIDC failed; verify the Trusted Publisher on npmjs.com (TwinsEarth/DSH-2Xray, workflow release.yml, npm publish allowed) and npm CLI >= 11.5.1"
               fi
               exit 1
             fi
